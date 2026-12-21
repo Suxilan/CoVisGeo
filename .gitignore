@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Experiment outputs, logs, datasets & weights
+data/
+datasets/
+outputs/
+checkpoints/
+weights/
+logs/
+swanlog/
+wandb/
+runs/
+cache/
+*.ckpt
+*.pth
+*.pt
+*.safetensors
+*.bin
+*.npz
+*.npy
+*.ply
+*.glb
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
