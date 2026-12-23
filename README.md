@@ -8,7 +8,7 @@
 
 [![CoVisGeo project page](assets/home.webp)](https://suxilan.github.io/CoVisGeo/)
 
-**[Project page](https://suxilan.github.io/CoVisGeo/) | [GeoMetricLab](https://github.com/Suxilan/GeoMetricLab)**
+**[Project page](https://suxilan.github.io/CoVisGeo/) | [Weights](https://huggingface.co/Suxilan/CoVisGeo) | [GeoMetricLab](https://github.com/Suxilan/GeoMetricLab)**
 
 ## Results
 
@@ -18,7 +18,13 @@ Ground-to-satellite retrieval on [University-1652](https://github.com/layumi/Uni
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | CoVisGeo-L | DINOv2 ViT-L/14 | 518 × 518 | 31.68 | 58.08 | 68.98 | 37.83 |
 
-CoVisGeo-L weights coming soon.
+Pretrained weights are hosted on [Hugging Face](https://huggingface.co/Suxilan/CoVisGeo):
+
+```bash
+mkdir -p weights
+curl -L https://huggingface.co/Suxilan/CoVisGeo/resolve/main/covisgeo-large.safetensors \
+    -o weights/covisgeo-large.safetensors
+```
 
 ## Installation
 

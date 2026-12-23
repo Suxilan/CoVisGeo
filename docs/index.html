@@ -47,6 +47,7 @@
             <div class="actions">
               <a class="primary" href="#method">Explore method ↓</a
               ><a href="https://github.com/Suxilan/CoVisGeo">Code ↗</a
+              ><a href="https://huggingface.co/Suxilan/CoVisGeo">Weights ↗</a
               ><a href="#citation">BibTeX</a>
             </div>
           </div>
@@ -240,7 +241,8 @@
             dual-encoder training, distributed feature gathering and exact retrieval.
           </p>
           <p>
-            CoVisGeo-L weights are pending release. See the
+            Pretrained <a href="https://huggingface.co/Suxilan/CoVisGeo">CoVisGeo-L weights ↗</a>
+            are available on Hugging Face. See the
             <a href="https://github.com/Suxilan/CoVisGeo#training">setup guide</a> for data,
             pretrained weights and the 3D viewer.
           </p>
@@ -259,6 +261,10 @@ git submodule update --init third_party/dinov2
 python -m pip install -e .
 export XFORMERS_DISABLED=1</pre>
           <pre id="evaluate" hidden>
+mkdir -p weights
+curl -L https://huggingface.co/Suxilan/CoVisGeo/resolve/main/covisgeo-large.safetensors \
+    -o weights/covisgeo-large.safetensors
+
 python -m covisgeo.retrieve \
     --weights weights/covisgeo-large.safetensors \
     --queries data/university1652/test/query_street \
