@@ -43,3 +43,7 @@ cache/
 Thumbs.db
 *.swp
 *.swo
+
+/tests/
+
+!/docs/assets/cloud.bin

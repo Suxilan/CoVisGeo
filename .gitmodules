@@ -1,0 +1,15 @@
+[submodule "third_party/dinov2"]
+	path = third_party/dinov2
+	url = https://github.com/facebookresearch/dinov2.git
+[submodule "third_party/aerial-megadepth"]
+	path = third_party/aerial-megadepth
+	url = https://github.com/kvuong2711/aerial-megadepth.git
+[submodule "third_party/Depth-Anything-3"]
+	path = third_party/Depth-Anything-3
+	url = https://github.com/ByteDance-Seed/Depth-Anything-3.git
+[submodule "third_party/FlexGlue"]
+	path = third_party/FlexGlue
+	url = https://github.com/cvg/FlexGlue.git
+[submodule "third_party/vismatch"]
+	path = third_party/vismatch
+	url = https://github.com/gmberton/vismatch.git

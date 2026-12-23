@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CoVisGeo | Ground-to-Satellite Geo-Localization</title>
+    <meta
+      name="description"
+      content="Explore how drone views connect ground photographs to satellite images through directed 3D co-visibility."
+    />
+    <link rel="stylesheet" href="assets/font.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <nav class="wrap" aria-label="Project">
+        <a class="brand" href="#top">CoVis<span>Geo</span></a>
+        <button class="menu" aria-controls="links" aria-expanded="false">Menu</button>
+        <div id="links">
+          <a href="#method">Method</a><a href="#motivation">Motivation</a
+          ><a href="#results">Results</a><a href="#code">Code</a
+          ><a href="#citation">Citation</a>
+        </div>
+        <a class="github" href="https://github.com/Suxilan/CoVisGeo">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="wrap hero">
+          <div class="summary">
+            <h1>CoVis<span>Geo</span></h1>
+            <p class="title">
+              3D Co-Visibility-Aware<br />Ground-to-Satellite Geo-Localization
+            </p>
+            <p class="authors">
+              <a href="https://suxilan.github.io/">Xulei Shi</a>, <span>Wenlai Liu</span>,
+              <span>Maoyu Wang</span>, <span>Yuting Qin</span>, and <span>Pengjie Tao</span>
+            </p>
+            <p class="affiliation">Wuhan University</p>
+            <p class="abstract">
+              <strong>TL;DR</strong> CoVisGeo uses directed 3D co-visibility to sample drone
+              views and align ground and satellite representations through a shared drone
+              prototype. At inference, it matches ground images directly to satellite images
+              without drone imagery or 3D geometry.
+            </p>
+            <div class="actions">
+              <a class="primary" href="#method">Explore method ↓</a
+              ><a href="https://github.com/Suxilan/CoVisGeo">Code ↗</a
+              ><a href="#citation">BibTeX</a>
+            </div>
+          </div>
+          <figure class="orbit">
+            <div class="viewport">
+              <div class="grid"></div>
+              <img src="assets/scene.webp" alt="Reconstructed campus viewed from a drone" />
+              <canvas
+                id="campus"
+                width="1440"
+                height="1040"
+                tabindex="0"
+                aria-label="Campus point cloud. Drag or use arrow keys to rotate."
+              ></canvas>
+            </div>
+            <figcaption>
+              <span id="scene-state" role="status">Campus reconstruction</span
+              ><button id="focus" hidden>Ground detail</button
+              ><button id="play" hidden>Pause</button><button id="reset" hidden>Reset</button>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <section id="method" class="wrap">
+        <div class="section-head">
+          <h2>Interactive method</h2>
+          <p>
+            <span class="wide">Hover over a rank or select one of the four sampled views.</span
+            ><span class="narrow"
+              >Swipe across the diagram or tap a sample below to locate its camera.</span
+            >
+          </p>
+        </div>
+        <div class="scroll">
+          <div class="stage">
+            <div id="diagram"></div>
+            <div class="stage-label">Directed 3D co-visibility</div>
+            <canvas
+              id="cloud"
+              width="1290"
+              height="1000"
+              tabindex="0"
+              aria-label="Sampled cameras. Drag or use arrow keys to rotate."
+            ></canvas>
+            <div id="track"></div>
+            <output hidden></output> <button id="switch">Explore in 3D</button
+            ><span id="active" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="samples" aria-label="Sampled drone cameras"></div>
+        <div class="steps">
+          <article>
+            <div class="formula">
+              v<sub>i → j</sub> = |M<sub>i → j</sub>| / (H<sub>i</sub> W<sub>i</sub>)
+            </div>
+            <h3>Directed visibility</h3>
+            <p>
+              We count pixels in the source image that are visible in the target. A verified
+              zero records no overlap. An unmeasured pair stays unknown.
+            </p>
+          </article>
+          <article>
+            <div class="formula">
+              b<sub>i</sub> = <span class="ground">v<sub>G → Dᵢ</sub></span> ·
+              <span class="sat">v<sub>Dᵢ → S</sub></span>
+            </div>
+            <h3>Two-hop sampling</h3>
+            <p>
+              We draw four drone views without replacement, favoring higher bridge ranks. A
+              single view can show both a street-facing wall and a roof.
+            </p>
+          </article>
+          <article>
+            <div class="formula">p = sg(norm(Σ α<sub>i</sub> z<sub>Dᵢ</sub>))</div>
+            <h3>Shared bridge prototype</h3>
+            <p>
+              Positive bridge scores weight the sampled drone descriptors. Their normalized
+              average gives both encoders a shared target with gradients stopped at the
+              prototype.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="wrap split" id="motivation">
+        <div>
+          <small>Motivation</small>
+          <h2>One building,<br />different surfaces</h2>
+          <p>
+            From drone A, the street-facing facade is visible. From drone C, the roof dominates.
+            A shared building label hides this difference.
+          </p>
+          <p>
+            Of the pixels in view C, <strong class="ground">0.3%</strong> are visible from the
+            ground and <strong class="sat">69.3%</strong> from the satellite. Reversing the
+            direction changes the denominator.
+          </p>
+        </div>
+        <a href="assets/overview.webp"
+          ><img
+            loading="lazy"
+            width="1600"
+            height="1586"
+            src="assets/overview.webp"
+            alt="Ground, satellite and three drone views with directional overlap masks"
+        /></a>
+      </section>
+      <section class="wrap" id="results">
+        <div class="section-head">
+          <h2>University-1652</h2>
+          <p>Ground-to-satellite retrieval (%)</p>
+        </div>
+        <div id="benchmark">
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Backbone</th>
+                  <th>R@1</th>
+                  <th>R@5</th>
+                  <th>R@10</th>
+                  <th>AP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://arxiv.org/abs/2507.04107">VICI-B</a></td>
+                  <td>DINOv2-B</td>
+                  <td>17.37</td>
+                  <td>36.14</td>
+                  <td>46.96</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td>SkyLink-B</td>
+                  <td>DINOv2-B</td>
+                  <td>18.65</td>
+                  <td>37.15</td>
+                  <td>47.69</td>
+                  <td>23.48</td>
+                </tr>
+                <tr class="ours">
+                  <td>CoVisGeo-B</td>
+                  <td>DINOv2-B</td>
+                  <td>21.52</td>
+                  <td>43.12</td>
+                  <td>54.48</td>
+                  <td>26.92</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://openaccess.thecvf.com/content/WACV2026/papers/Min_From_Street_to_Orbit_Training-Free_Cross-View_Retrieval_via_Location_Semantics_WACV_2026_paper.pdf#page=6"
+                      >Street2Orbit</a
+                    >
+                  </td>
+                  <td>DINOv2-L</td>
+                  <td>25.57</td>
+                  <td>37.21</td>
+                  <td>40.66</td>
+                  <td>—</td>
+                </tr>
+                <tr>
+                  <td><a href="https://arxiv.org/abs/2507.04107">VICI-L</a></td>
+                  <td>DINOv2-L</td>
+                  <td>27.49</td>
+                  <td>51.96</td>
+                  <td>63.13</td>
+                  <td>—</td>
+                </tr>
+                <tr class="ours">
+                  <td>CoVisGeo-L</td>
+                  <td>DINOv2-L</td>
+                  <td>31.68</td>
+                  <td>58.08</td>
+                  <td>68.98</td>
+                  <td>37.83</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="wrap split" id="code">
+        <div>
+          <small>Quickstart</small>
+          <h2>Code &amp; weights</h2>
+          <p>
+            The <a href="https://github.com/Suxilan/CoVisGeo">implementation ↗</a> uses
+            <a href="https://github.com/Suxilan/GeoMetricLab">GeoMetricLab ↗</a> for
+            dual-encoder training, distributed feature gathering and exact retrieval.
+          </p>
+          <p>
+            CoVisGeo-L weights are pending release. See the
+            <a href="https://github.com/Suxilan/CoVisGeo#training">setup guide</a> for data,
+            pretrained weights and the 3D viewer.
+          </p>
+        </div>
+        <div class="panels terminal">
+          <div class="choices">
+            <button aria-pressed="true" data-panel="install">Install</button
+            ><button aria-pressed="false" data-panel="evaluate">Evaluate</button
+            ><button aria-pressed="false" data-panel="train">Train</button
+            ><button aria-pressed="false" data-panel="build">Build graph</button>
+          </div>
+          <pre id="install">
+git clone https://github.com/Suxilan/CoVisGeo.git
+cd CoVisGeo
+git submodule update --init third_party/dinov2
+python -m pip install -e .
+export XFORMERS_DISABLED=1</pre>
+          <pre id="evaluate" hidden>
+python -m covisgeo.retrieve \
+    --weights weights/covisgeo-large.safetensors \
+    --queries data/university1652/test/query_street \
+    --gallery data/university1652/test/gallery_satellite \
+    --output outputs/predictions.csv --evaluate</pre>
+          <pre id="train" hidden>
+# Two-step check
+python -m gmlab.train --config configs/large.yaml --dev 2
+
+# Full training
+python -m gmlab.train --config configs/large.yaml</pre>
+          <pre id="build" hidden>
+git submodule update --init third_party/aerial-megadepth third_party/Depth-Anything-3 third_party/FlexGlue third_party/vismatch
+git -C third_party/vismatch submodule update --init vismatch/third_party/RoMaV2
+python -m pip install -e '.[pipeline]'
+export PYTHONPATH="$PWD/third_party/aerial-megadepth/mast3r:$PWD/third_party/Depth-Anything-3/src:$PWD/third_party/FlexGlue:$PWD/third_party/vismatch${PYTHONPATH:+:$PYTHONPATH}"
+
+python -m covisgeo.pipeline.build \
+    --train data/university1652/train --weights weights \
+    --output data/university1652/train/gt</pre>
+          <button class="copy">Copy</button>
+        </div>
+      </section>
+      <section class="wrap split" id="citation">
+        <div>
+          <h2>Citation</h2>
+        </div>
+        <div class="terminal">
+          <pre>
+@misc{covisgeo2026,
+  author = {Shi, Xulei and Liu, Wenlai and Wang, Maoyu and Qin, Yuting and Tao, Pengjie},
+  title = {CoVisGeo: 3D Co-Visibility-Aware Ground-to-Satellite Geo-Localization},
+  year = {2026},
+  url = {https://github.com/Suxilan/CoVisGeo}
+}</pre>
+          <button class="copy">Copy</button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="https://github.com/Suxilan/CoVisGeo/blob/main/LICENSE">MIT License</a
+      ><a href="https://github.com/layumi/University1652-Baseline">University-1652</a
+      ><a href="https://github.com/facebookresearch/dinov2">DINOv2</a
+      ><a href="https://github.com/Suxilan/GeoMetricLab">GeoMetricLab</a
+      ><a href="#top">Top ↑</a>
+    </footer>
+  </body>
+</html>

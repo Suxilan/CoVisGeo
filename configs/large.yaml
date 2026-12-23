@@ -1,0 +1,102 @@
+model:
+  type: NamedBranches
+  encoders:
+    ground: &tower
+      type: GeoEncoder
+      backbone:
+        type: DinoV2
+        backbone_name: dinov2_vitl14
+        full_finetune: true
+        gradient_checkpointing: true
+        repository: third_party/dinov2
+        weights: weights/large.pth
+      aggregator:
+        type: DinoAggregation
+        aggregator: {type: CLS, in_channels: 1024}
+      use_bn: false
+      final_norm: true
+    aerial: *tower
+  encoder_adapters:
+    ground: pooled_descriptor
+    aerial: pooled_descriptor
+  heads:
+    identity: {type: torch.nn.Identity}
+  branches:
+    ground: {encoder: ground, head: identity, normalize: true}
+    aerial: {encoder: aerial, head: identity, normalize: true}
+  modality_routes:
+    street: {q: ground}
+    satellite: {q: aerial}
+    drone: {q: aerial}
+  execution_groups:
+    encoders: [[satellite, drone]]
+pipeline:
+  type: MultimodalPipeline
+  supervision: named
+  training_output: named
+  modalities: [street, satellite, drone]
+  retrieval_outputs: [q]
+data:
+  train:
+    dataset:
+      type: covisgeo.data.Buildings
+      root: data/university1652/train
+      seed: 42
+    loader:
+      batch_size: &batch 8
+      num_workers: 4
+      shuffle: false
+      drop_last: false
+      sampler:
+        type: covisgeo.data.BuildingSampler
+        batch_size: *batch
+      collate_fn: covisgeo.data.collate
+loss:
+  type: GeoMetricLoss
+  primary_objective:
+    type: BoundObjective
+    outputs: {query: q}
+    arguments: {building: building, v: v, k: k}
+    objective:
+      type: covisgeo.loss.CoVisGeoLoss
+      weight: 2.0
+optimizer:
+  type: AdamW
+  lr: 1.0e-5
+  weight_decay: 0.01
+scheduler:
+  type: covisgeo.schedule.schedule
+  interval: step
+evaluation:
+  k_values: [1, 5, 10]
+  metric: cosine
+  full_ranking: true
+  search_backend: torch
+  query_stream: q
+  gallery_stream: q
+runtime:
+  seed: 42
+  experiment_name: CoVisGeo-L
+  run_dir: outputs/large
+  validate_before_fit: false
+  final_validation: scheduled
+  test_weights: current
+  logging:
+    logger: false
+  checkpoint:
+    monitor: null
+    save_top_k: 1
+    save_last: false
+    save_on_train_epoch_end: true
+    filename: last
+    enable_version_counter: false
+  trainer:
+    accelerator: gpu
+    devices: 4
+    precision: bf16-mixed
+    max_epochs: 100
+    strategy: ddp
+    gradient_clip_val: 1.0
+    use_distributed_sampler: false
+    num_sanity_val_steps: 0
+    limit_val_batches: 0
