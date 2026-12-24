@@ -2,7 +2,7 @@
 
 **3D Co-Visibility-Aware Ground-to-Satellite Geo-Localization**
 
-[Xulei Shi](https://suxilan.github.io/), Wenlai Liu, Maoyu Wang, Yuting Qin, and Pengjie Tao
+[Xulei Shi](https://suxilan.github.io/), Wenlai Liu, Maoyu Wang, Yuting Qin, Yifan Liao, and Pengjie Tao
 
 **TL;DR** CoVisGeo uses directed 3D co-visibility to sample drone views and align ground and satellite representations through a shared drone prototype. At inference, it matches ground images directly to satellite images without drone imagery or 3D geometry.
 
@@ -129,7 +129,7 @@ Open `http://127.0.0.1:8080` to inspect the cameras and visibility masks.
 
 ```bibtex
 @misc{covisgeo2026,
-  author = {Shi, Xulei and Liu, Wenlai and Wang, Maoyu and Qin, Yuting and Tao, Pengjie},
+  author = {Shi, Xulei and Liu, Wenlai and Wang, Maoyu and Qin, Yuting and Liao, Yifan and Tao, Pengjie},
   title = {CoVisGeo: 3D Co-Visibility-Aware Ground-to-Satellite Geo-Localization},
   year = {2026},
   url = {https://github.com/Suxilan/CoVisGeo}
